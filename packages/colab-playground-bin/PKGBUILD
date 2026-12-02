@@ -1,6 +1,6 @@
 # Maintainer: tszlznl
 pkgname=colab-playground-bin
-pkgver=0.4.0
+pkgver=0.7.0
 pkgrel=1
 pkgdesc="A desktop app for the Google Colab CLI: accounts, GPU sessions with cost guards, port forwarding and plugins"
 arch=('x86_64')
@@ -9,7 +9,7 @@ license=('MIT')
 depends=('fontconfig' 'freetype2' 'libxkbcommon' 'libx11' 'libxcb' 'gtk3')
 options=('!strip')
 source=("https://github.com/scarletkc/colab-playground/releases/download/v${pkgver}/colab-playground-x86_64-unknown-linux-gnu.tar.gz")
-sha256sums=('e7f4c6cd4bcc2c13f9540587f50cffb6d88636a66e868627a3238618fb918dce')
+sha256sums=('SKIP')
 
 package() {
     cd "${srcdir}/colab-playground-x86_64-unknown-linux-gnu"

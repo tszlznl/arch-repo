@@ -1,6 +1,6 @@
 # Maintainer: tszlznl
 pkgname=mygo-music-bin
-pkgver=0.1.25
+pkgver=0.1.26
 pkgrel=1
 pkgdesc="A native music player for your files and more"
 arch=('x86_64')
