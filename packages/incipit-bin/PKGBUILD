@@ -11,6 +11,7 @@ depends=('gtk3' 'fontconfig' 'freetype2' 'libxkbcommon' 'libx11' 'libxcb')
 provides=('incipit')
 conflicts=('incipit')
 options=('!strip')
+DLAGENTS=('https::/usr/bin/curl -A "Mozilla/5.0 (X11; Linux x86_64)" -fLC - --retry 3 --retry-delay 3 -o %o %u')
 source=("https://incipit.data.elm.fm/releases/v${_ver}/incipit-${_ver}-linux-amd64.tar.gz")
 sha256sums=('SKIP')
 
