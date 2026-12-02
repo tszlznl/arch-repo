@@ -5,20 +5,39 @@ _ver=1.0.0-alpha.10
 pkgrel=1
 pkgdesc="Frictionless writing app for desktop"
 arch=('x86_64')
-url="https://incipit.elm.fm"
+url="https://github.com/caelyreth/incipit"
 license=('AGPL-3.0-only')
 depends=('gtk3' 'fontconfig' 'freetype2' 'libxkbcommon' 'libx11' 'libxcb')
+makedepends=('go' 'git')
 provides=('incipit')
 conflicts=('incipit')
 options=('!strip')
-DLAGENTS=('https::/usr/bin/curl -A "Mozilla/5.0 (X11; Linux x86_64)" -fLC - --retry 3 --retry-delay 3 -o %o %u')
-source=("https://incipit.data.elm.fm/releases/v${_ver}/incipit-${_ver}-linux-amd64.tar.gz")
+source=("incipit::git+https://github.com/caelyreth/incipit.git#tag=v${_ver}")
 sha256sums=('SKIP')
 
+build() {
+    cd "${srcdir}/incipit"
+    export CGO_ENABLED=0
+    go tool fetch || true
+    go build -ldflags="-s -w" -o incipit ./cmd/incipit
+}
+
 package() {
-    cd "${srcdir}"
+    cd "${srcdir}/incipit"
     install -Dm755 incipit "${pkgdir}/usr/bin/incipit"
-    install -Dm644 incipit.png "${pkgdir}/usr/share/icons/hicolor/512x512/apps/incipit.png"
-    install -Dm644 incipit.desktop "${pkgdir}/usr/share/applications/incipit.desktop"
-    sed -i 's|^Exec=.*|Exec=/usr/bin/incipit %U|' "${pkgdir}/usr/share/applications/incipit.desktop"
+    if [ -f assets/icon.png ]; then
+        install -Dm644 assets/icon.png "${pkgdir}/usr/share/icons/hicolor/512x512/apps/incipit.png"
+    fi
+
+    install -d "${pkgdir}/usr/share/applications"
+    cat << 'DESKTOP' > "${pkgdir}/usr/share/applications/incipit.desktop"
+[Desktop Entry]
+Type=Application
+Name=Incipit
+Comment=Frictionless writing app for desktop
+Exec=/usr/bin/incipit %U
+Icon=incipit
+Terminal=false
+Categories=Office;WordProcessor;Utility;
+DESKTOP
 }
