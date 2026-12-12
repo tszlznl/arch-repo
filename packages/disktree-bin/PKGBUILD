@@ -1,6 +1,6 @@
 # Maintainer: tszlznl
 pkgname=disktree-bin
-pkgver=0.1.8
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Explore disk space with a native treemap"
 arch=('x86_64')
