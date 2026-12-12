@@ -1,6 +1,6 @@
 # Maintainer: tszlznl
 pkgname=crommacode-bin
-pkgver=0.2.14
+pkgver=1.0.45
 pkgrel=1
 pkgdesc="The playful desktop terminal for Claude Code and AI coding agents"
 arch=('x86_64')
