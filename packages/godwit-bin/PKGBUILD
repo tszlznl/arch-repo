@@ -1,0 +1,28 @@
+# Maintainer: tszlznl
+pkgname=godwit-bin
+pkgver=1.46.0
+pkgrel=1
+pkgdesc="Open-source, AI-native email client"
+arch=('x86_64')
+url="https://github.com/godwit-email/godwit"
+license=('GPL-3.0-or-later')
+depends=('gtk3' 'webkit2gtk-4.1' 'fontconfig' 'freetype2' 'libxkbcommon' 'libx11' 'libxcb')
+provides=('godwit')
+conflicts=('godwit')
+options=('!strip')
+source=("https://dl.godwit.email/godwit-${pkgver}-linux-amd64.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+    cd "${srcdir}"
+    install -d "${pkgdir}/usr/lib/godwit"
+    install -Dm755 godwit "${pkgdir}/usr/lib/godwit/godwit"
+    install -Dm755 libSqlitecore.so "${pkgdir}/usr/lib/godwit/libSqlitecore.so"
+
+    install -d "${pkgdir}/usr/bin"
+    ln -sf "/usr/lib/godwit/godwit" "${pkgdir}/usr/bin/godwit"
+
+    install -Dm644 godwit.png "${pkgdir}/usr/share/icons/hicolor/512x512/apps/godwit.png"
+    install -Dm644 godwit.desktop "${pkgdir}/usr/share/applications/godwit.desktop"
+    sed -i 's|^Exec=.*|Exec=/usr/bin/godwit %U|' "${pkgdir}/usr/share/applications/godwit.desktop"
+}

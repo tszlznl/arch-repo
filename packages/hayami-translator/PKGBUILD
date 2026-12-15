@@ -1,0 +1,42 @@
+# Maintainer: tszlznl
+pkgname=hayami-translator
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="极简、现代、高响应速度的跨平台原生划词与快捷键翻译工具"
+arch=('x86_64')
+url="https://github.com/tszlznl/hayami-translator"
+license=('MIT')
+depends=('gtk3' 'fontconfig' 'freetype2' 'libxkbcommon' 'libx11' 'libxcb' 'wl-clipboard' 'espeak-ng')
+makedepends=('go' 'git')
+provides=('hayami')
+conflicts=('hayami')
+options=('!strip')
+source=("hayami-translator::git+https://github.com/tszlznl/hayami-translator.git")
+sha256sums=('SKIP')
+
+build() {
+    cd "${srcdir}/hayami-translator"
+    go tool mygo build -platform linux/amd64
+}
+
+package() {
+    cd "${srcdir}/hayami-translator/build"
+    install -d "${pkgdir}/usr/lib/hayami-translator"
+    for f in *; do
+        [ -f "$f" ] && install -Dm755 "$f" "${pkgdir}/usr/lib/hayami-translator/$f"
+    done
+    # Keep desktop/icon permissions 644
+    chmod 644 "${pkgdir}/usr/lib/hayami-translator/"*.desktop "${pkgdir}/usr/lib/hayami-translator/"*.png 2>/dev/null || true
+
+    install -d "${pkgdir}/usr/bin"
+    ln -sf "/usr/lib/hayami-translator/hayami-translator" "${pkgdir}/usr/bin/hayami"
+    ln -sf "/usr/lib/hayami-translator/hayami-translator" "${pkgdir}/usr/bin/hayami-translator"
+
+    if [ -f hayami-translator.png ]; then
+        install -Dm644 hayami-translator.png "${pkgdir}/usr/share/icons/hicolor/512x512/apps/hayami-translator.png"
+    fi
+    if [ -f hayami-translator.desktop ]; then
+        install -Dm644 hayami-translator.desktop "${pkgdir}/usr/share/applications/hayami-translator.desktop"
+        sed -i 's|^Exec=.*|Exec=/usr/bin/hayami|' "${pkgdir}/usr/share/applications/hayami-translator.desktop"
+    fi
+}

@@ -1,0 +1,47 @@
+# Maintainer: tszlznl
+pkgname=deepseek-harness
+pkgver=0.3.0.rc.2
+_npmver=0.3.0-rc.2
+pkgrel=1
+pkgdesc="DeepSeek Harness CLI and Web UI"
+arch=('x86_64')
+url="https://www.npmjs.com/package/@deepseek-ai/dsh"
+license=('MIT')
+depends=('nodejs')
+makedepends=('npm' 'nodejs')
+options=('!strip')
+source=("https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-${_npmver}.tgz")
+noextract=("dsh-${_npmver}.tgz")
+sha256sums=('SKIP')
+
+package() {
+    npm install -g --prefix "${pkgdir}/usr" "${srcdir}/dsh-${_npmver}.tgz"
+
+    install -d "${pkgdir}/usr/bin"
+    cat << 'WRAPPER' > "${pkgdir}/usr/bin/deepseek-harness"
+#!/usr/bin/env bash
+set -e
+PORT=3080
+if ss -tlpn 2>/dev/null | grep -q ":$PORT "; then
+    xdg-open "http://127.0.0.1:$PORT/"
+else
+    WORKDIR="$HOME/文档/deepseek-harness"
+    mkdir -p "$WORKDIR"
+    cd "$WORKDIR"
+    mkdir -p "$HOME/.dsh/logs"
+    nohup /usr/bin/dsh web > "$HOME/.dsh/logs/web.log" 2>&1 &
+fi
+WRAPPER
+    chmod 755 "${pkgdir}/usr/bin/deepseek-harness"
+
+    install -d "${pkgdir}/usr/share/applications"
+    cat << 'DESKTOP' > "${pkgdir}/usr/share/applications/deepseek-harness.desktop"
+[Desktop Entry]
+Type=Application
+Name=DeepSeek Harness
+Comment=DeepSeek Harness Web UI
+Exec=/usr/bin/deepseek-harness
+Terminal=false
+Categories=Development;Utility;
+DESKTOP
+}
