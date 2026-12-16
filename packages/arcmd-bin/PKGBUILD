@@ -1,0 +1,19 @@
+# Maintainer: tszlznl
+pkgname=arcmd-bin
+pkgver=0.9.3
+pkgrel=1
+pkgdesc="ArcMD Markdown desktop application"
+arch=('x86_64')
+url="https://github.com/Ciao1019/ArcMD"
+license=('MIT')
+depends=('gtk3' 'fontconfig' 'freetype2' 'libxkbcommon' 'libx11' 'libxcb')
+provides=('arcmd')
+conflicts=('arcmd')
+options=('!strip')
+source=("https://github.com/Ciao1019/ArcMD/releases/download/v${pkgver}/arcmd-${pkgver}-1-x86_64.pkg.tar.zst")
+sha256sums=('SKIP')
+noextract=("arcmd-${pkgver}-1-x86_64.pkg.tar.zst")
+
+package() {
+    bsdtar -xf "${srcdir}/arcmd-${pkgver}-1-x86_64.pkg.tar.zst" -C "${pkgdir}" --exclude='.PKGINFO' --exclude='.BUILDINFO' --exclude='.MTREE' --exclude='.INSTALL'
+}

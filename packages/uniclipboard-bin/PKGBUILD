@@ -1,0 +1,20 @@
+# Maintainer: tszlznl
+pkgname=uniclipboard-bin
+pkgver=2.5.2.build.1
+_ver=2.5.2-build.1
+pkgrel=1
+pkgdesc="Real-time clipboard sync across all your devices — local-first, peer-to-peer, and E2EE"
+arch=('x86_64')
+url="https://github.com/UniClipboard/UniClipboard"
+license=('Apache-2.0')
+depends=('gtk3' 'fontconfig' 'freetype2' 'libxkbcommon' 'libx11' 'libxcb')
+provides=('uniclipboard')
+conflicts=('uniclipboard')
+options=('!strip')
+source=("https://github.com/UniClipboard/UniClipboard/releases/download/desktop/v${_ver}/uniclipboard-${_ver}-linux-amd64.pkg.tar.zst")
+sha256sums=('SKIP')
+noextract=("uniclipboard-${_ver}-linux-amd64.pkg.tar.zst")
+
+package() {
+    bsdtar -xf "${srcdir}/uniclipboard-${_ver}-linux-amd64.pkg.tar.zst" -C "${pkgdir}" --exclude='.PKGINFO' --exclude='.BUILDINFO' --exclude='.MTREE' --exclude='.INSTALL'
+}
