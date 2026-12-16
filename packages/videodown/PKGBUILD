@@ -1,53 +1,44 @@
 # Maintainer: tszlznl
 pkgname=videodown
-pkgver=1.0.0.alpha.4
-_commit=30d44aa90fd21bf12f316790d9dfadbec07691bd
+pkgver=1.0.0.beta.2
+_commit=769d7b6b4bd184a73fbdad553d1c24451ed8ff19
 pkgrel=1
 pkgdesc="A high-performance video downloader for Bilibili, Douyin, and YouTube built with Go, MyGo and MujicaUI"
 arch=('x86_64')
-url="https://github.com/tszlznl/videodown"
+url="https://github.com/kamiertop/videodown"
 license=('GPL-3.0-only')
 depends=('ffmpeg')
 makedepends=('git' 'go')
-source=("git+https://github.com/tszlznl/videodown.git#commit=${_commit}")
-sha256sums=(SKIP)
-
-prepare() {
-    cd "${srcdir}/videodown"
-    mkdir -p build/bin
-}
+source=("git+https://github.com/kamiertop/videodown.git#commit=${_commit}")
+sha256sums=('SKIP')
 
 build() {
     cd "${srcdir}/videodown"
     export CGO_ENABLED=0
     export GOFLAGS="-trimpath -modcacherw"
-    go build -o build/bin/videodown .
+    go build -o videodown .
 }
 
 package() {
     cd "${srcdir}/videodown"
-    install -Dm755 build/bin/videodown "${pkgdir}/usr/lib/videodown/videodown"
+    install -Dm755 videodown "${pkgdir}/usr/lib/videodown/videodown"
     install -Dm644 build/appicon.png "${pkgdir}/usr/share/icons/hicolor/512x512/apps/videodown.png"
+    install -Dm644 build/appicon.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/videodown.svg"
 
-    # Wrapper to store app data in user XDG directory by default
     install -d "${pkgdir}/usr/bin"
-    cat > "${pkgdir}/usr/bin/videodown" << 'EOF'
-#!/bin/sh
-DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/videodown"
-mkdir -p "$DATA_DIR"
-exec /usr/lib/videodown/videodown -data "$DATA_DIR" "$@"
-EOF
-    chmod 755 "${pkgdir}/usr/bin/videodown"
+    ln -sf /usr/lib/videodown/videodown "${pkgdir}/usr/bin/videodown"
 
-    install -Dm644 /dev/stdin "${pkgdir}/usr/share/applications/videodown.desktop" << 'EOF'
+    install -Dm644 /dev/stdin "${pkgdir}/usr/share/applications/videodown.desktop" << 'DESK'
 [Desktop Entry]
 Type=Application
 Name=VideoDown
-Comment=Video downloader for Bilibili, Douyin, and YouTube
+Comment=哔哩哔哩、抖音、YouTube 视频下载工具
 Exec=videodown
 Icon=videodown
 Terminal=false
-Categories=Network;AudioVideo;Utility;
+Categories=Network;AudioVideo;
 StartupNotify=false
-EOF
+StartupWMClass=videodown
+SingleMainWindow=true
+DESK
 }
