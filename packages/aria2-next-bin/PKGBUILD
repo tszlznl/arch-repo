@@ -1,0 +1,18 @@
+# Maintainer: tszlznl
+pkgname=aria2-next-bin
+pkgver=3.1.5
+pkgrel=1
+pkgdesc="Redefining the next generation of aria2"
+arch=('x86_64')
+url="https://github.com/AnInsomniacy/aria2-next"
+license=('GPL-2.0-or-later')
+provides=('aria2' 'aria2-next')
+conflicts=('aria2' 'aria2-next')
+options=('!strip')
+source=("https://github.com/AnInsomniacy/aria2-next/releases/download/v${pkgver}/aria2-next-${pkgver}-linux-x86_64")
+sha256sums=('SKIP')
+
+package() {
+    install -Dm755 "${srcdir}/aria2-next-${pkgver}-linux-x86_64" "${pkgdir}/usr/bin/aria2-next"
+    ln -sf "/usr/bin/aria2-next" "${pkgdir}/usr/bin/aria2c"
+}
