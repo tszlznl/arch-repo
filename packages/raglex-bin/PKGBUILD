@@ -1,19 +1,36 @@
 # Maintainer: tszlznl
 pkgname=raglex-bin
-pkgver=0.5.7
+pkgver=0.5.7.g00341f2
+_commit=00341f2436ad241756498a4b2fcd1450bb1b2997
 pkgrel=1
-pkgdesc="Open-source, native digital asset manager app, batch file workflow tool, and infinite moodboard"
+pkgdesc="Open-source, native digital asset manager app, batch file workflow tool, and infinite moodboard (tszlznl fork)"
 arch=('x86_64')
-url="https://github.com/Batkixni/Raglex"
+url="https://github.com/tszlznl/Raglex"
 license=('MIT')
-depends=('gtk3' 'fontconfig' 'freetype2' 'libxkbcommon' 'libx11' 'libxcb')
+depends=('gtk3' 'fontconfig' 'freetype2' 'libxkbcommon' 'libx11' 'libxcb' 'ffmpeg')
+makedepends=('git' 'go')
 provides=('raglex')
 conflicts=('raglex')
-options=('!strip')
-source=("https://github.com/Batkixni/Raglex/releases/download/v${pkgver}/raglex_${pkgver}_amd64.deb")
+options=('!strip' '!debug')
+source=("raglex::git+https://github.com/tszlznl/Raglex.git#commit=${_commit}")
 sha256sums=('SKIP')
-noextract=("raglex_${pkgver}_amd64.deb")
+
+build() {
+    cd "${srcdir}/raglex"
+    export CGO_ENABLED=0
+    export GOFLAGS="-trimpath -modcacherw"
+    go tool mygo build -skip-dmg -skip-notarize -o build/release -platform "linux/amd64"
+}
 
 package() {
-    bsdtar -xOf "${srcdir}/raglex_${pkgver}_amd64.deb" 'data.tar.gz' | bsdtar -xf - -C "${pkgdir}"
+    cd "${srcdir}/raglex"
+    local deb_file
+    deb_file=$(find build/release/linux-amd64 -maxdepth 1 -name '*.deb' | head -n 1)
+    if [ -n "$deb_file" ]; then
+        bsdtar -xOf "$deb_file" 'data.tar.gz' | bsdtar -xf - -C "${pkgdir}"
+    else
+        install -Dm755 build/release/linux-amd64/raglex "${pkgdir}/opt/raglex/raglex"
+    fi
+    install -d "${pkgdir}/opt/raglex"
+    ln -sf "/usr/bin/ffmpeg" "${pkgdir}/opt/raglex/ffmpeg"
 }

@@ -113,6 +113,21 @@ def check_one(pkg_dir: Path, dry_run: bool) -> str | None:
                 tag = tags[0]["name"]
                 new_raw_ver = tag.lstrip("v")
                 new_pkgver = new_raw_ver.replace("-", ".")
+        elif pkg == "raglex-bin":
+            commit = http_get_json("https://api.github.com/repos/tszlznl/Raglex/commits/main")
+            sha = commit.get("sha", "")
+            m_cur = re.search(r"^_commit=([0-9a-f]+)", pb_text, re.M)
+            if sha and m_cur and sha != m_cur.group(1):
+                mygo = http_get_json("https://raw.githubusercontent.com/tszlznl/Raglex/main/mygo.json")
+                base_ver = mygo.get("version", "0.5.7").replace("-", ".")
+                new_pkgver = f"{base_ver}.g{sha[:7]}"
+                updated_pb = re.sub(r"^pkgver=.*$", f"pkgver={new_pkgver}", pb_text, flags=re.M)
+                updated_pb = re.sub(r"^_commit=.*$", f"_commit={sha}", updated_pb, flags=re.M)
+                updated_pb = re.sub(r"^pkgrel=.*$", "pkgrel=1", updated_pb, flags=re.M)
+                if not dry_run:
+                    pb_path.write_text(updated_pb, encoding="utf-8")
+                return f"UPDATE {pkg}: {old_pkgver} -> {new_pkgver}"
+            return None
         else:
             src_hint = ""
             prebuilt_path = pkg_dir / "prebuilt.url"
