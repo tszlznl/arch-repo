@@ -1,6 +1,6 @@
 # Maintainer: tszlznl
 pkgname=arcmd-bin
-pkgver=0.9.3
+pkgver=0.9.4
 pkgrel=1
 pkgdesc="ArcMD Markdown desktop application"
 arch=('x86_64')

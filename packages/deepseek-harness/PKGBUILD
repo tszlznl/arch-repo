@@ -1,7 +1,7 @@
 # Maintainer: tszlznl
 pkgname=deepseek-harness
-pkgver=0.3.0.rc.2
-_npmver=0.3.0-rc.2
+pkgver=0.3.0.rc.3
+_npmver=0.3.0-rc.3
 pkgrel=1
 pkgdesc="DeepSeek Harness CLI and Web UI"
 arch=('x86_64')
