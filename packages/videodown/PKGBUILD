@@ -9,6 +9,7 @@ url="https://github.com/kamiertop/videodown"
 license=('GPL-3.0-only')
 depends=('ffmpeg')
 makedepends=('git' 'go')
+options=('!strip' '!debug')
 source=("git+https://github.com/kamiertop/videodown.git#commit=${_commit}")
 sha256sums=('SKIP')
 
