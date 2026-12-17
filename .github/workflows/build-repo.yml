@@ -5,6 +5,12 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      rebuild_all:
+        description: "Force rebuild all packages"
+        required: false
+        default: "false"
+        type: boolean
 
 permissions:
   contents: write
@@ -14,8 +20,63 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
-      - name: Build packages script
+      - name: Determine target packages
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out existing_db
+          # Download existing repo DB so repo-add updates incrementally
+          gh release download repo -p "tszlznl.db.tar.gz" -p "tszlznl.files.tar.gz" -D existing_db 2>/dev/null || true
+
+          # List existing release assets
+          EXISTING_ASSETS=$(gh release view repo --json assets --jq '.assets[].name' 2>/dev/null || true)
+          echo "$EXISTING_ASSETS" > existing_assets.txt
+
+          REBUILD_ALL="${{ inputs.rebuild_all }}"
+          TARGETS=""
+
+          if [ "$REBUILD_ALL" = "true" ] || [ ! -f existing_db/tszlznl.db.tar.gz ]; then
+            echo "Full build requested or no existing DB found."
+            for d in packages/*; do
+              [ -d "$d" ] && TARGETS="$TARGETS $(basename "$d")"
+            done
+          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            CHANGED=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" -- packages/ | awk -F/ '{print $2}' | sort -u)
+            TARGETS="$CHANGED"
+          fi
+
+          # Deduplicate
+          TARGETS=$(echo "$TARGETS" | tr ' ' '\n' | grep -v '^$' | sort -u | tr '\n' ' ')
+          echo "targets=$TARGETS" >> "$GITHUB_OUTPUT"
+          echo "Target packages: ${TARGETS:-<none>}"
+
+      - name: Download prebuilt packages
+        id: prebuilt
+        if: steps.plan.outputs.targets != ''
+        run: |
+          MAKEPKG_TARGETS=""
+          for pkg in ${{ steps.plan.outputs.targets }}; do
+            pkg_dir="packages/$pkg"
+            [ -d "$pkg_dir" ] || continue
+            if [ -f "$pkg_dir/prebuilt.url" ]; then
+              url=$(head -n1 "$pkg_dir/prebuilt.url" | tr -d '\r\n')
+              fname=$(basename "$url")
+              echo "Downloading prebuilt package for $pkg: $url"
+              curl -fsSL -o "out/$fname" "$url"
+            elif [ -f "$pkg_dir/PKGBUILD" ]; then
+              MAKEPKG_TARGETS="$MAKEPKG_TARGETS $pkg"
+            fi
+          done
+          MAKEPKG_TARGETS=$(echo "$MAKEPKG_TARGETS" | xargs)
+          echo "makepkg_targets=$MAKEPKG_TARGETS" >> "$GITHUB_OUTPUT"
+          echo "Packages needing makepkg: ${MAKEPKG_TARGETS:-<none>}"
+
+      - name: Build remaining changed packages with makepkg
+        if: steps.prebuilt.outputs.makepkg_targets != ''
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace archlinux:base-devel bash -c "
             set -euo pipefail
@@ -27,28 +88,58 @@ jobs:
             echo 'builder ALL=(ALL) NOPASSWD: ALL' >> /etc/sudoers
             chown -R builder:builder /workspace
 
-            mkdir -p /workspace/x86_64
-            for pkg_dir in packages/*; do
+            export PKGDEST=/workspace/out
+            for pkg in ${{ steps.prebuilt.outputs.makepkg_targets }}; do
+              pkg_dir=\"packages/\$pkg\"
               if [ -d \"\$pkg_dir\" ] && [ -f \"\$pkg_dir/PKGBUILD\" ]; then
                 echo \"Building: \$pkg_dir\"
-                su builder -c \"cd /workspace/\$pkg_dir && makepkg -s --noconfirm\" || true
-                cp /workspace/\$pkg_dir/*.pkg.tar.zst /workspace/x86_64/ || true
+                su builder -c \"cd /workspace/\$pkg_dir && PKGDEST=/workspace/out makepkg -s --noconfirm\" || true
               fi
             done
-
-            cd /workspace/x86_64
-            repo-add tszlznl.db.tar.gz *.pkg.tar.zst
           "
 
       - name: Restore permissions for runner
         run: |
           sudo chown -R $USER:$USER "$GITHUB_WORKSPACE"
 
-      - name: Create or Update GitHub Release for Pacman Repo
+      - name: Update repo database and upload release assets
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete repo -y --cleanup-tag 2>/dev/null || true
-          gh release create repo x86_64/* \
-            --title "tszlznl Arch Repository Database & Packages" \
-            --notes "Automated build of packages and repo database"
+          shopt -s nullglob
+          NEW_PKGS=(out/*.pkg.tar.zst)
+          if [ ${#NEW_PKGS[@]} -eq 0 ]; then
+            echo "No new packages produced; skipping DB update and upload."
+            exit 0
+          fi
+
+          mkdir -p repo_out
+          cp out/*.pkg.tar.zst repo_out/
+          cp existing_db/tszlznl.db.tar.gz repo_out/ 2>/dev/null || true
+          cp existing_db/tszlznl.files.tar.gz repo_out/ 2>/dev/null || true
+
+          docker run --rm -v "$GITHUB_WORKSPACE/repo_out:/repo" -w /repo archlinux:base-devel bash -c "
+            set -euo pipefail
+            repo-add tszlznl.db.tar.gz *.pkg.tar.zst
+          "
+          sudo chown -R $USER:$USER "$GITHUB_WORKSPACE/repo_out"
+
+          # Ensure release exists
+          if ! gh release view repo >/dev/null 2>&1; then
+            gh release create repo repo_out/* \
+              --title "tszlznl Arch Repository Database & Packages" \
+              --notes "Automated build of packages and repo database"
+          else
+            # Remove old versions of updated packages from release
+            for f in out/*.pkg.tar.zst; do
+              base=$(basename "$f")
+              # Extract pkgname prefix (everything before -<pkgver>-<pkgrel>-)
+              pkgname=$(echo "$base" | sed -E 's/-[^-]+-[^-]+-[^-]+\.pkg\.tar\.zst$//')
+              if [ -n "$pkgname" ]; then
+                grep -E "^${pkgname}-[^-]+-[^-]+-[^-]+\.pkg\.tar\.zst$" existing_assets.txt | while read -r old; do
+                  [ "$old" != "$base" ] && gh release delete-asset repo "$old" -y 2>/dev/null || true
+                done
+              fi
+            done
+            gh release upload repo repo_out/* --clobber
+          fi
