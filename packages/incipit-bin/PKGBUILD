@@ -1,8 +1,8 @@
 # Maintainer: tszlznl
 pkgname=incipit-bin
-pkgver=1.0.0.alpha.14
-_ver=1.0.0-alpha.14
-pkgrel=2
+pkgver=1.0.0.alpha.15
+_ver=1.0.0-alpha.15
+pkgrel=1
 pkgdesc="Frictionless writing app for desktop"
 arch=('x86_64')
 url="https://github.com/caelyreth/incipit"
