@@ -1,4 +1,3 @@
-UPDATE alma-bin: 0.4.2798 -> 0.4.2803
-UPDATE cindy-bin: 0.1.174 -> 0.1.190
-UPDATE incipit-bin: 1.0.0.alpha.14 -> 1.0.0.alpha.15
-UPDATE quiet-md-bin: 0.2.12 -> 0.2.13
+UPDATE alma-bin: 0.4.2803 -> 0.4.2840
+UPDATE cindy-bin: 0.1.190 -> 0.1.192
+UPDATE deepseek-harness: 0.3.0.rc.3 -> 0.3.0.rc.4
