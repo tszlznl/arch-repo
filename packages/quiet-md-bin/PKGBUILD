@@ -1,6 +1,6 @@
 # Maintainer: tszlznl
 pkgname=quiet-md-bin
-pkgver=0.2.13
+pkgver=0.2.15
 pkgrel=1
 pkgdesc="Fast and quiet local markdown note taking app built with Rust and GPUI"
 arch=('x86_64')
