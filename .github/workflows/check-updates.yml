@@ -35,7 +35,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
+          CHANGED_PKGS=$(git diff --cached --name-only -- packages/ | awk -F/ '{print $2}' | sort -u | tr '\n' ' ' | xargs)
           git commit -m "chore: auto-update upstream packages"
           git push origin main
           # GITHUB_TOKEN pushes do not trigger on:push workflows, so dispatch explicitly
-          gh workflow run build-repo.yml --ref main
+          gh workflow run build-repo.yml --ref main -f packages="$CHANGED_PKGS"

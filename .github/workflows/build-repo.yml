@@ -11,6 +11,11 @@ on:
         required: false
         default: "false"
         type: boolean
+      packages:
+        description: "Space-separated package names to build (optional)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -47,6 +52,12 @@ jobs:
           elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
             CHANGED=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" -- packages/ | awk -F/ '{print $2}' | sort -u)
             TARGETS="$CHANGED"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ -n "${{ inputs.packages }}" ]; then
+              TARGETS="${{ inputs.packages }}"
+            else
+              TARGETS=$(git diff --name-only HEAD~1 HEAD -- packages/ | awk -F/ '{print $2}' | sort -u)
+            fi
           fi
 
           # Deduplicate
