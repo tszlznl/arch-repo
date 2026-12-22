@@ -107,6 +107,11 @@ def check_one(pkg_dir: Path, dry_run: bool) -> str | None:
             new_raw_ver = data.get("dist-tags", {}).get("latest")
             if new_raw_ver:
                 new_pkgver = new_raw_ver.replace("-", ".")
+        elif pkg == "pi-roam":
+            data = http_get_json("https://registry.npmjs.org/@earendil-works/pi-roam")
+            new_raw_ver = data.get("dist-tags", {}).get("latest")
+            if new_raw_ver:
+                new_pkgver = new_raw_ver.replace("-", ".")
         elif pkg == "incipit-bin":
             tags = http_get_json("https://api.github.com/repos/caelyreth/incipit/tags?per_page=1")
             if tags:

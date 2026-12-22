@@ -1,0 +1,18 @@
+# Maintainer: tszlznl
+pkgname=pi-roam
+pkgver=1.11.0
+pkgrel=1
+pkgdesc="Pi Roam: one Pi per person (server, pi-roam CLI, and plugin API)"
+arch=('x86_64')
+url="https://github.com/earendil-works/pi"
+license=('custom')
+depends=('nodejs>=26.15.1')
+makedepends=('npm' 'nodejs')
+options=('!strip' '!debug')
+source=("https://registry.npmjs.org/@earendil-works/pi-roam/-/pi-roam-${pkgver}.tgz")
+noextract=("pi-roam-${pkgver}.tgz")
+sha256sums=('SKIP')
+
+package() {
+    npm install -g --prefix "${pkgdir}/usr" "${srcdir}/pi-roam-${pkgver}.tgz"
+}
