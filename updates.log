@@ -1,4 +1,2 @@
-UPDATE alma-bin: 0.4.2903 -> 0.4.2942
-UPDATE arcmd-bin: 0.9.4 -> 0.9.5
-UPDATE incipit-bin: 1.0.0.alpha.15 -> 1.0.0.alpha.17
-UPDATE quiet-md-bin: 0.2.13 -> 0.2.15
+UPDATE alma-bin: 0.4.2949 -> 0.4.2950
+UPDATE quiet-md-bin: 0.2.15 -> 0.2.16
